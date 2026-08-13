@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Registration</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="bg-gradient-to-br from-blue-500 to-purple-600 min-h-screen flex items-center justify-center">
+    <div class="card w-full max-w-2xl">
+        <h2 class="text-4xl font-bold text-center mb-8 text-blue-800">Patient Registration</h2>
+        
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded mb-6">
+                    {{ messages[0] }}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" class="grid grid-cols-2 gap-6">
+            <input type="text" name="name" placeholder="Full Name" class="input-field" required>
+            <input type="email" name="email" placeholder="Email" class="input-field" required>
+            <input type="text" name="phone" placeholder="Phone Number" class="input-field" required>
+            <input type="text" name="address" placeholder="Address (Optional)" class="input-field col-span-2">
+            <input type="number" name="age" placeholder="Age" class="input-field" required>
+            <select name="gender" class="input-field" required>
+                <option value="">Select Gender</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+            </select>
+            <select name="blood_group" class="input `field" required>
+                <option value="">Blood Group</option>
+                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+            </select>
+            <button type="submit" class="col-span-2 btn-primary text-xl py-4">Register & Get OTP</button>
+        </form>
+        <p class="text-center mt-6">Already registered? <a href="/login" class="text-blue-600 font-bold">Login</a></p>
+    </div>
+</body>
+</html>

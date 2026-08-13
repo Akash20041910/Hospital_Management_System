@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hospital Management System{% endblock %}</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            min-height: 100vh; 
+        }
+        
+        /* Chatbot Styles - Enhanced */
+        .chatbot-container {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 1000;
+        }
+        
+        .chatbot-header {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            padding: 14px 20px;
+            border-radius: 9999px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .chatbot-header:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+        
+        .chatbot-body {
+            width: 380px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            margin-top: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .chatbot-body.hidden {
+            display: none;
+        }
+        
+        .chat-messages {
+            height: 400px;
+            padding: 16px;
+            overflow-y: auto;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .chat-message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            line-height: 1.4;
+            font-size: 0.95rem;
+            word-wrap: break-word;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .chat-message.bot {
+            align-self: flex-start;
+            background: linear-gradient(135deg, #e0f2fe, #bfdbfe);
+            border-bottom-left-radius: 6px;
+            color: #1e293b;
+        }
+        
+        .chat-message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+        
+        .chat-input-area {
+            padding: 14px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 8px;
+        }
+        
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9999px;
+            outline: none;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        
+        .chat-input-area input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .chat-input-area button {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 0 24px;
+            border-radius: 9999px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .chat-input-area button:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
+        }
+        
+        .chat-input-area button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+            background: #e0f2fe;
+            border-radius: 18px;
+            align-self: flex-start;
+            border-bottom-left-radius: 6px;
+        }
+        
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #3b82f6;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.5;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Quick reply buttons */
+        .quick-replies {
+            padding: 12px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-top: 1px solid #e2e8f0;
+            background: white;
+        }
+        
+        .quick-reply-btn {
+            background: #f1f5f9;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #475569;
+        }
+        
+        .quick-reply-btn:hover {
+            background: #3b82f6;
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        @media (max-width: 640px) {
+            .chatbot-body {
+                width: 320px;
+                position: fixed;
+                bottom: 80px;
+                right: 0;
+                margin-right: 10px;
+            }
+            
+            .chat-messages {
+                height: 350px;
+            }
+        }
+        
+        /* Flash Messages */
+        .flash-message {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        /* Navigation */
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="glass-nav shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="/" class="text-white text-xl font-bold hover:scale-105 transition-transform">
+                        <i class="fas fa-hospital"></i> HMS
+                    </a>
+                    {% if current_user.is_authenticated %}
+                        <span class="text-white text-sm hidden md:inline">
+                            <i class="fas fa-chevron-right text-xs opacity-50"></i> 
+                            {{ current_user.role|capitalize }} Portal
+                        </span>
+                    {% endif %}
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    {% if current_user.is_authenticated %}
+                        <div class="flex items-center space-x-3">
+                            <div class="flex items-center space-x-2 bg-white bg-opacity-20 px-3 py-1 rounded-full">
+                                <i class="fas fa-user-circle text-white"></i>
+                                <span class="text-white text-sm font-medium">
+                                    {{ current_user.email.split('@')[0] }}
+                                </span>
+                                <span class="text-xs text-white opacity-75">
+                                    ({{ current_user.role }})
+                                </span>
+                            </div>
+                            <a href="/logout" 
+                               class="text-white hover:text-gray-200 transition px-3 py-1 rounded-full hover:bg-white hover:bg-opacity-20">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span class="hidden md:inline">Logout</span>
+                            </a>
+                        </div>
+                    {% else %}
+                        <a href="/face-login" 
+                           class="text-white hover:text-yellow-200 transition flex items-center gap-2">
+                            <i class="fas fa-face-smile"></i>
+                            <span class="hidden md:inline">Face Login</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div id="flashMessages" class="fixed top-20 right-4 z-50 space-y-2 max-w-md w-full">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message bg-white rounded-lg shadow-lg p-4 flex justify-between items-start"
+                         role="alert">
+                        <div class="flex items-start gap-3">
+                            {% if category == 'success' %}
+                                <i class="fas fa-check-circle text-green-500 mt-0.5"></i>
+                            {% elif category == 'error' %}
+                                <i class="fas fa-exclamation-circle text-red-500 mt-0.5"></i>
+                            {% else %}
+                                <i class="fas fa-info-circle text-blue-500 mt-0.5"></i>
+                            {% endif %}
+                            <div class="flex-1">
+                                <p class="text-gray-800">{{ message }}</p>
+                            </div>
+                        </div>
+                        <button onclick="this.parentElement.remove()" 
+                                class="text-gray-400 hover:text-gray-600 transition">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white bg-opacity-5 backdrop-blur-md mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 text-center text-white opacity-60 text-sm">
+            <p>&copy; 2026 Hospital Management System. All rights reserved.</p>
+            <p class="mt-1">
+                <i class="fas fa-robot"></i> AI-Powered Assistant | 
+                <i class="fas fa-face-smile"></i> Face Recognition | 
+                <i class="fas fa-shield-alt"></i> Secure OTP Login
+            </p>
+        </div>
+    </footer>
+
+    <!-- Enhanced Chatbot -->
+    <div class="chatbot-container" id="chatbot">
+        <div class="chatbot-header" onclick="toggleChat()">
+            <i class="fas fa-robot text-2xl"></i>
+            <span>AI Health Assistant</span>
+            <span class="ml-auto text-xs bg-white/30 px-3 py-1 rounded-full animate-pulse">Online</span>
+        </div>
+
+        <div id="chatBody" class="chatbot-body hidden">
+            <div id="chatMessages" class="chat-messages">
+                <div class="chat-message bot">
+                    <i class="fas fa-robot mr-2"></i> Hello! 👋 I'm your AI Health Assistant.<br>
+                    I can help you with:<br>
+                    • 📅 Appointments<br>
+                    • 📊 Test Reports<br>
+                    • 👨‍⚕️ Doctor Information<br>
+                    • 🔐 Face Login Help<br>
+                    • 🏥 Hospital Services<br><br>
+                    How can I assist you today?
+                </div>
+            </div>
+            
+            <div class="quick-replies" id="quickReplies">
+                <button class="quick-reply-btn" onclick="sendQuickReply('Book appointment')">📅 Book Appointment</button>
+                <button class="quick-reply-btn" onclick="sendQuickReply('My reports')">📊 My Reports</button>
+                <button class="quick-reply-btn" onclick="sendQuickReply('Face login')">👁️ Face Login</button>
+                <button class="quick-reply-btn" onclick="sendQuickReply('Hospital timings')">🕐 Timings</button>
+                <button class="quick-reply-btn" onclick="sendQuickReply('Emergency')">🚨 Emergency</button>
+            </div>
+            
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" 
+                       placeholder="Type your message..." 
+                       onkeypress="if(event.key === 'Enter') sendMessage()">
+                <button onclick="sendMessage()" id="sendBtn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-hide flash messages
+        setTimeout(() => {
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach(message => {
+                setTimeout(() => {
+                    message.style.opacity = '0';
+                    message.style.transform = 'translateX(100%)';
+                    setTimeout(() => message.remove(), 300);
+                }, 4000);
+            });
+        }, 100);
+
+        // Chatbot Functions
+        let isTyping = false;
+        let messageQueue = [];
+        
+        function toggleChat() {
+            const body = document.getElementById('chatBody');
+            body.classList.toggle('hidden');
+            
+            if (!body.classList.contains('hidden')) {
+                const messagesDiv = document.getElementById('chatMessages');
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                document.getElementById('chatInput').focus();
+            }
+        }
+
+        function addMessage(text, type) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `chat-message ${type}`;
+            
+            // Handle line breaks and formatting
+            const formattedText = text.replace(/\n/g, '<br>');
+            
+            if (type === 'bot') {
+                msgDiv.innerHTML = `<i class="fas fa-robot mr-2"></i> ${formattedText}`;
+            } else {
+                msgDiv.innerHTML = `${formattedText} <i class="fas fa-user ml-2"></i>`;
+            }
+            
+            messagesDiv.appendChild(msgDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const messagesDiv = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = '<span></span><span></span><span></span>';
+            messagesDiv.appendChild(typingDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            isTyping = true;
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+            isTyping = false;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Disable input while processing
+            input.disabled = true;
+            document.getElementById('sendBtn').disabled = true;
+            
+            addMessage(message, 'user');
+            input.value = '';
+            
+            showTypingIndicator();
+
+            try {
+                const response = await fetch('/chatbot', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+
+                const data = await response.json();
+                
+                removeTypingIndicator();
+                
+                // Add slight delay for natural feel
+                setTimeout(() => {
+                    addMessage(data.reply, 'bot');
+                }, 300);
+                
+            } catch (error) {
+                console.error('Chatbot error:', error);
+                removeTypingIndicator();
+                addMessage("I'm having trouble connecting. Please check your internet connection and try again. 😊", 'bot');
+            } finally {
+                input.disabled = false;
+                document.getElementById('sendBtn').disabled = false;
+                input.focus();
+            }
+        }
+
+        function sendQuickReply(message) {
+            document.getElementById('chatInput').value = message;
+            sendMessage();
+        }
+
+        // Welcome message with role-based greeting
+        document.addEventListener('DOMContentLoaded', function() {
+            const userRole = '{{ user_role if current_user.is_authenticated else "" }}';
+            if (userRole) {
+                setTimeout(() => {
+                    const welcomeMessages = {
+                        'patient': "Welcome! As a patient, you can book appointments and view your test reports. Need help with anything specific?",
+                        'doctor': "Welcome Doctor! You can view all your assigned appointments here. Would you like to see today's schedule?",
+                        'reception': "Hello! As reception staff, you can manage appointments and assign doctors to patients. How can I assist?",
+                        'tester': "Hi! You can upload test reports for patients. Need help with uploading or viewing reports?",
+                        'admin': "Welcome Admin! You have full system access. You can manage staff, view all records, and configure settings."
+                    };
+                    
+                    if (welcomeMessages[userRole]) {
+                        addMessage(welcomeMessages[userRole], 'bot');
+                    }
+                }, 1000);
+            }
+        });
+
+        // Close chatbot when clicking outside (optional - uncomment if needed)
+        // document.addEventListener('click', function(event) {
+        //     const chatbot = document.getElementById('chatbot');
+        //     const chatBody = document.getElementById('chatBody');
+        //     
+        //     if (!chatbot.contains(event.target) && !chatBody.classList.contains('hidden')) {
+        //         chatBody.classList.add('hidden');
+        //     }
+        // });
+
+        document.getElementById('chatbot').addEventListener('click', function(event) {
+            event.stopPropagation();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Reception Dashboard{% endblock %}
+{% block content %}
+<div class="min-h-screen p-8 bg-gradient-to-br from-cyan-500 to-blue-600">
+    <div class="max-w-6xl mx-auto">
+        <h1 class="text-5xl font-bold text-white text-center mb-12">
+            Reception Dashboard
+        </h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Pending Appointments -->
+            <div class="glass p-10 rounded-3xl">
+                <h2 class="text-3xl font-bold text-white mb-8">Pending Appointments</h2>
+                {% for appt in pending %}
+                {% set patient = User.query.get(appt.patient_id) %}
+                {% set profile = PatientProfile.query.filter_by(user_id=patient.id).first() %}
+                <div class="bg-white bg-opacity-20 p-6 rounded-xl mb-6">
+                    <p class="text-xl"><strong>Patient:</strong> {{ decrypt(profile.name) }}</p>
+                    <p><strong>Problem:</strong> {{ appt.problem }}</p>
+                    <p><strong>Date:</strong> {{ appt.appointment_date }} {{ appt.appointment_time }}</p>
+                    
+                    <form action="/assign-doctor/{{ appt.id }}" method="POST" class="mt-4">
+                        <select name="doctor_id" class="px-4 py-3 rounded-lg bg-white bg-opacity-30 text-white" required>
+                            <option value="">Select Doctor</option>
+                            {% for doc in doctors %}
+                            <option value="{{ doc.id }}">{{ doc.email }}</option>
+                            {% endfor %}
+                        </select>
+                        <button class="ml-4 bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg font-bold">
+                            Assign
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="glass p-10 rounded-3xl text-white">
+                <h2 class="text-3xl font-bold mb-8">Quick Stats</h2>
+                <p class="text-2xl">Pending: <strong>{{ pending|length }}</strong></p>
+                <p class="text-2xl mt-4">Total Doctors: <strong>{{ doctors|length }}</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex flex-col items-center justify-center px-6 py-12">
+    <!-- Header -->
+    <div class="text-center mb-16">
+        <h1 class="text-6xl font-extrabold text-white mb-6 tracking-tight">
+            <i class="fas fa-hospital text-7xl block mb-6 text-red-300"></i>
+            Hospital Management System
+        </h1>
+        <p class="text-2xl text-white opacity-90">Secure • Modern • Efficient • Smart</p>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="mb-6 w-full max-w-2xl">
+                    <div class="bg-{{ 'green' if category == 'success' else 'red' }}-500 text-white px-6 py-4 rounded-2xl shadow-lg flex justify-between items-center">
+                        <span>{{ message }}</span>
+                        <button onclick="this.parentElement.remove()" class="text-white hover:text-gray-200">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Face Login Button (NEW FEATURE) -->
+    <div class="mb-16 text-center">
+        <a href="/face-login" 
+           class="inline-flex items-center gap-4 bg-white hover:bg-yellow-300 text-purple-700 px-12 py-6 rounded-3xl text-2xl font-bold shadow-2xl hover:scale-105 transition-all duration-300">
+            <i class="fas fa-face-smile text-3xl"></i>
+            <span>Login with Face Recognition</span>
+            <span class="text-sm bg-purple-100 text-purple-700 px-5 py-2 rounded-2xl font-medium">Staff Only</span>
+        </a>
+        <p class="text-white opacity-75 mt-4 text-lg">
+            🚀 Auto-detects your role (Doctor, Reception, Tester, or Admin)
+        </p>
+        <p class="text-white opacity-50 mt-2 text-sm">
+            <i class="fas fa-info-circle"></i> First-time staff must Login with password to enroll your face
+        </p>
+    </div>
+
+    <!-- Role Selection Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 max-w-7xl w-full">
+        
+        <!-- Patient -->
+        <a href="/login/patient" class="group">
+            <div class="glass p-10 rounded-3xl text-center transform transition hover:scale-105 hover:shadow-2xl bg-gradient-to-br from-blue-600 to-blue-800 h-full">
+                <i class="fas fa-user-injured text-6xl text-white mb-6"></i>
+                <h3 class="text-3xl font-bold text-white">Patient</h3>
+                <p class="text-white opacity-80 mt-4 text-lg">Register or Login with OTP</p>
+                <div class="mt-6 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span class="text-white text-sm">Click to continue →</span>
+                </div>
+            </div>
+        </a>
+
+        <!-- Doctor -->
+        <a href="/login/doctor" class="group">
+            <div class="glass p-10 rounded-3xl text-center transform transition hover:scale-105 hover:shadow-2xl bg-gradient-to-br from-green-600 to-green-800 h-full">
+                <i class="fas fa-stethoscope text-6xl text-white mb-6"></i>
+                <h3 class="text-3xl font-bold text-white">Doctor</h3>
+                <p class="text-white opacity-80 mt-4 text-lg">View & Manage Appointments</p>
+                <div class="mt-6 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span class="text-white text-sm">Click to continue →</span>
+                </div>
+            </div>
+        </a>
+
+        <!-- Reception -->
+        <a href="/login/reception" class="group">
+            <div class="glass p-10 rounded-3xl text-center transform transition hover:scale-105 hover:shadow-2xl bg-gradient-to-br from-cyan-600 to-cyan-800 h-full">
+                <i class="fas fa-desktop text-6xl text-white mb-6"></i>
+                <h3 class="text-3xl font-bold text-white">Reception</h3>
+                <p class="text-white opacity-80 mt-4 text-lg">Assign Doctors & Manage Appointments</p>
+                <div class="mt-6 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span class="text-white text-sm">Click to continue →</span>
+                </div>
+            </div>
+        </a>
+
+        <!-- Tester -->
+        <a href="/login/tester" class="group">
+            <div class="glass p-10 rounded-3xl text-center transform transition hover:scale-105 hover:shadow-2xl bg-gradient-to-br from-orange-600 to-orange-800 h-full">
+                <i class="fas fa-vial text-6xl text-white mb-6"></i>
+                <h3 class="text-3xl font-bold text-white">Lab Tester</h3>
+                <p class="text-white opacity-80 mt-4 text-lg">Upload Test Reports</p>
+                <div class="mt-6 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span class="text-white text-sm">Click to continue →</span>
+                </div>
+            </div>
+        </a>
+
+        <!-- Admin -->
+        <a href="/login/admin" class="group">
+            <div class="glass p-10 rounded-3xl text-center transform transition hover:scale-105 hover:shadow-2xl bg-gradient-to-br from-purple-600 to-purple-800 h-full">
+                <i class="fas fa-user-shield text-6xl text-white mb-6"></i>
+                <h3 class="text-3xl font-bold text-white">Admin</h3>
+                <p class="text-white opacity-80 mt-4 text-lg">Manage Staff & System</p>
+                <div class="mt-6 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span class="text-white text-sm">Click to continue →</span>
+                </div>
+            </div>
+        </a>
+
+    </div>
+
+    <!-- Footer Info -->
+    <div class="mt-16 text-center text-white opacity-60 text-sm">
+        <p>
+            <i class="fas fa-shield-alt"></i> Secure Login with OTP for Patients | 
+            <i class="fas fa-face-smile"></i> Face Recognition for Staff |
+            <i class="fas fa-database"></i> Encrypted Data Storage
+        </p>
+        <p class="mt-2">
+            Default Admin: admin@hospital.com / admin123
+        </p>
+    </div>
+</div>
+
+<style>
+    /* Custom animations */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .glass {
+        animation: fadeInUp 0.6s ease-out;
+        backdrop-filter: blur(10px);
+    }
+    
+    /* Hover effects */
+    .group:hover .glass {
+        transform: scale(1.05);
+        transition: all 0.3s ease;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+        .grid {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+        
+        .text-6xl {
+            font-size: 2.5rem;
+        }
+        
+        .glass {
+            padding: 1.5rem;
+        }
+    }
+    
+    /* Smooth scrolling */
+    html {
+        scroll-behavior: smooth;
+    }
+</style>
+
+<!-- Add Font Awesome if not in base.html -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

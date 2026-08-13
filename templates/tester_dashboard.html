@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Lab Tester Dashboard{% endblock %}
+{% block content %}
+<div class="min-h-screen p-8 bg-gradient-to-br from-orange-500 to-red-600">
+    <div class="max-w-6xl mx-auto text-white">
+        <h1 class="text-5xl font-bold text-center mb-12">
+            Lab Tester Dashboard
+        </h1>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for patient in patients %}
+            {% set profile = PatientProfile.query.filter_by(user_id=patient.id).first() %}
+            <div class="glass p-8 rounded-3xl text-center">
+                <i class="fas fa-vial text-6xl mb-4"></i>
+                <h3 class="text-2xl font-bold">{{ decrypt(profile.name) }}</h3>
+                <p class="mt-2 opacity-80">{{ patient.email }}</p>
+                <a href="/tester/upload/{{ patient.id }}" class="inline-block mt-6 bg-green-600 hover:bg-green-700 px-8 py-4 rounded-xl font-bold">
+                    Upload Report
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

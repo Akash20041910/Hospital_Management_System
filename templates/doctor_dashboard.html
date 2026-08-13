@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard{% endblock %}
+{% block content %}
+<div class="min-h-screen flex items-center justify-center p-8 bg-gradient-to-br from-blue-500 to-purple-600">
+    <div class="glass p-12 rounded-3xl shadow-2xl text-white max-w-4xl w-full">
+        <div class="text-center mb-10">
+            <i class="fas fa-stethoscope text-8xl mb-6"></i>
+            <h1 class="text-5xl font-bold">Doctor Dashboard</h1>
+            <p class="text-2xl mt-4">Welcome, Dr. {{ current_user.email.split('@')[0] | capitalize }}</p>
+        </div>
+
+        <div class="bg-white bg-opacity-20 rounded-2xl p-8 mt-8">
+            <h2 class="text-3xl font-bold mb-6">Today's Appointments ({{ appointments|length }})</h2>
+            {% if appointments %}
+            <div class="space-y-4">
+                {% for appt in appointments %}
+                {% set patient = User.query.get(appt.patient_id) %}
+                {% set profile = PatientProfile.query.filter_by(user_id=patient.id).first() %}
+                <div class="bg-white bg-opacity-30 p-6 rounded-xl">
+                    <p class="text-xl"><strong>Patient:</strong> {{ decrypt(profile.name) if profile.name else "Unknown" }}</p>
+                    <p><strong>Problem:</strong> {{ appt.problem }}</p>
+                    <p><strong>Date & Time:</strong> {{ appt.appointment_date }} at {{ appt.appointment_time }}</p>
+                    <span class="inline-block mt-3 px-4 py-2 rounded-full text-sm font-bold 
+                        {% if appt.status == 'Assigned' %}bg-green-600{% else %}bg-yellow-600{% endif %}">
+                        {{ appt.status }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-xl text-center py-10 opacity-80">No appointments today.</p>
+            {% endif %}
+        </div>
+
+        <div class="text-center mt-10">
+            <a href="/logout" class="bg-red-600 hover:bg-red-700 px-10 py-4 rounded-xl text-xl font-bold transition">
+                Logout
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
